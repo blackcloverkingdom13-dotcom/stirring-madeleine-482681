@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethiopian Calendar Pro – የኢትዮጵያ የቀን መቁጠሪያ</title>
+    <style>
+        :root {
+            --bg: #faf9f6;
+            --surface: #ffffff;
+            --surface2: #f5f3ef;
+            --text: #1a1a1a;
+            --text2: #555;
+            --text3: #888;
+            --accent: #1b7a3d;
+            --accent2: #c8a945;
+            --accent3: #8b1a1a;
+            --red: #c0392b;
+            --purple: #6c3483;
+            --blue: #2471a3;
+            --gold: #b8860b;
+            --border: #e0dcd5;
+            --shadow: 0 2px 16px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-xs: 6px;
+            --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-ethiopic: 'Nyala', 'Abyssinica SIL', 'Noto Sans Ethiopic', 'Segoe UI', serif;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --fast-day: #e8d5f5;
+            --fast-day-text: #6c3483;
+            --holiday-bg: #fde8e8;
+            --holiday-text: #8b1a1a;
+            --sunday-bg: #eaf7ee;
+            --sunday-text: #1b7a3d;
+            --today-ring: #1b7a3d;
+        }
+        .dark-mode {
+            --bg: #1a1a1f;
+            --surface: #222228;
+            --surface2: #28282f;
+            --text: #e8e6e1;
+            --text2: #b0aea8;
+            --text3: #7a7872;
+            --accent: #3dba6d;
+            --accent2: #d4b84d;
+            --accent3: #d4645c;
+            --red: #e0736a;
+            --purple: #b080c8;
+            --blue: #5b9ecf;
+            --gold: #d4a840;
+            --border: #3a3832;
+            --shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.4);
+            --fast-day: #2d1f38;
+            --fast-day-text: #c9a0dc;
+            --holiday-bg: #382020;
+            --holiday-text: #e0736a;
+            --sunday-bg: #1a2e22;
+            --sunday-text: #3dba6d;
+            --today-ring: #3dba6d;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: var(--font);
+            background: #e8e5df;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            transition: background var(--transition);
+        }
+        body.dark-body {
+            background: #111115;
+        }
+        .phone-frame {
+            width: 420px;
+            max-width: 100%;
+            height: 880px;
+            max-height: 95vh;
+            background: var(--bg);
+            border-radius: 32px;
+            box-shadow: var(--shadow-lg), 0 0 0 3px #333, 0 0 0 6px #1a1a1a, 0 0 0 8px #444;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            transition: all var(--transition);
+        }
+        @media (max-width: 460px) {
+            .phone-frame {
+                border-radius: 20px;
+                box-shadow: var(--shadow-lg);
+                height: 100vh;
+                max-height: 100vh;
+                width: 100%;
+            }
+        }
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text2);
+            background: var(--bg);
+            z-index: 10;
+            transition: all var(--transition);
+        }
+        .status-bar .time-display {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 13px;
+        }
+        .app-header {
+            padding: 8px 20px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg);
+            z-index: 9;
+            transition: all var(--transition);
+            border-bottom: 1px solid var(--border);
+        }
+        .app-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent);
+            font-family: var(--font-ethiopic);
+            letter-spacing: -0.3px;
+        }
+        .app-title-sub {
+            font-size: 11px;
+            color: var(--text3);
+            font-weight: 400;
+            font-family: var(--font);
+        }
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: var(--surface2);
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            color: var(--text);
+        }
+        .icon-btn:hover {
+            background: var(--border);
+            transform: scale(1.05);
+        }
+        .icon-btn:active {
+            transform: scale(0.94);
+        }
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+            background: var(--bg);
+            transition: all var(--transition);
+            position: relative;
+        }
+        .main-content::-webkit-scrollbar {
+            width: 3px;
+        }
+        .main-content::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+        .tab-panel {
+            display: none;
+            padding: 16px;
+            animation: fadeSlideIn 0.35s ease;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .bottom-nav {
+            display: flex;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 6px 8px 10px;
+            z-index: 10;
+            transition: all var(--transition);
+            justify-content: space-around;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 12px;
+            transition: all var(--transition);
+            border: none;
+            background: transparent;
+            color: var(--text3);
+            font-size: 10px;
+            font-weight: 500;
+            min-width: 52px;
+            font-family: var(--font);
+        }
+        .nav-item.active {
+            color: var(--accent);
+            background: var(--surface2);
+            font-weight: 700;
+        }
+        .nav-item .nav-icon {
+            font-size: 20px;
+            transition: all var(--transition);
+        }
+        .nav-item.active .nav-icon {
+            transform: translateY(-2px);
+        }
+        .dashboard-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+            transition: all var(--transition);
+            border: 1px solid var(--border);
+        }
+        .dual-date-main {
+            text-align: center;
+            padding: 10px 0;
+        }
+        .ethiopian-date-big {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--accent);
+            font-family: var(--font-ethiopic);
+            line-height: 1.1;
+        }
+        .ethiopian-date-sub {
+            font-size: 15px;
+            color: var(--text2);
+            margin-top: 2px;
+            font-family: var(--font-ethiopic);
+        }
+        .gregorian-date-mini {
+            font-size: 13px;
+            color: var(--text3);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        .time-ethio {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            margin-top: 6px;
+            font-family: var(--font-ethiopic);
+        }
+        .time-greg {
+            font-size: 12px;
+            color: var(--text3);
+            font-family: var(--font);
+        }
+        .day-night-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 6px;
+            animation: pulse 2s infinite;
+        }
+        .day-indicator {
+            background: #f39c12;
+            box-shadow: 0 0 10px #f39c12;
+        }
+        .night-indicator {
+            background: #5b7fbf;
+            box-shadow: 0 0 10px #5b7fbf;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        .snapshot-banner {
+            background: var(--surface2);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text);
+            border-left: 4px solid var(--accent);
+            transition: all var(--transition);
+        }
+        .snapshot-banner.holiday {
+            border-left-color: var(--accent3);
+            background: var(--holiday-bg);
+            color: var(--holiday-text);
+        }
+        .snapshot-banner.fasting {
+            border-left-color: var(--purple);
+            background: var(--fast-day);
+            color: var(--fast-day-text);
+        }
+        .month-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0 14px;
+            gap: 10px;
+        }
+        .month-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text);
+            font-family: var(--font-ethiopic);
+            text-align: center;
+            flex: 1;
+        }
+        .month-nav {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            color: var(--text);
+        }
+        .greg-month-label {
+            font-size: 11px;
+            color: var(--text3);
+            text-align: center;
+            margin-top: -8px;
+            margin-bottom: 10px;
+        }
+        .weekday-labels {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text3);
+            padding: 4px 0 8px;
+            font-family: var(--font-ethiopic);
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+        }
+        .cal-cell {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all var(--transition);
+            position: relative;
+            font-size: 14px;
+            color: var(--text);
+            border: 1.5px solid transparent;
+            background: transparent;
+            font-family: var(--font-ethiopic);
+            min-width: 0;
+        }
+        .cal-cell .eth-num {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .cal-cell .greg-num {
+            font-size: 9px;
+            color: var(--text3);
+            font-weight: 400;
+            font-family: var(--font);
+            margin-top: 1px;
+        }
+        .cal-cell.today {
+            border: 2.5px solid var(--today-ring) !important;
+            background: var(--surface2) !important;
+            box-shadow: 0 0 0 4px rgba(27, 122, 61, 0.15);
+        }
+        .cal-cell.sunday {
+            background: var(--sunday-bg);
+            color: var(--sunday-text);
+        }
+        .cal-cell.holiday-cell {
+            background: var(--holiday-bg);
+            color: var(--holiday-text);
+        }
+        .cal-cell.fasting-cell {
+            background: var(--fast-day);
+            color: var(--fast-day-text);
+        }
+        .converter-toggle {
+            display: flex;
+            background: var(--surface2);
+            border-radius: 25px;
+            padding: 4px;
+            margin-bottom: 18px;
+        }
+        .converter-toggle button {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 22px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all var(--transition);
+            background: transparent;
+            color: var(--text2);
+        }
+        .converter-toggle button.active {
+            background: var(--accent);
+            color: #fff;
+        }
+        .converter-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .converter-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .converter-row label {
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--text2);
+            min-width: 50px;
+            text-transform: uppercase;
+        }
+        .converter-row select {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: var(--radius-xs);
+            border: 1.5px solid var(--border);
+            font-size: 14px;
+            background: var(--surface);
+            color: var(--text);
+        }
+        .convert-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all var(--transition);
+        }
+        .convert-btn:hover {
+            opacity: 0.9;
+        }
+        .convert-btn:active {
+            transform: scale(0.97);
+        }
+        .convert-result {
+            background: var(--surface2);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-top: 14px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--text);
+            border: 1.5px dashed var(--border);
+            min-height: 50px;
+        }
+        .holiday-filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .filter-chip {
+            padding: 7px 14px;
+            border-radius: 20px;
+            border: 1.5px solid var(--border);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            background: var(--surface);
+            color: var(--text2);
+            transition: all var(--transition);
+        }
+        .filter-chip.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .holiday-list-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            margin-bottom: 4px;
+            background: var(--surface);
+            transition: all var(--transition);
+            border: 1.5px solid transparent;
+        }
+        .holiday-list-item:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow);
+            transform: translateY(-1px);
+        }
+        .holiday-list-item:active {
+            transform: scale(0.98);
+        }
+        /* ── FULL-SCREEN HOLIDAY MODAL ── */
+        .holiday-modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 100;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+        .holiday-modal-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .holiday-modal-card {
+            background: var(--surface);
+            border-radius: 24px 24px 0 0;
+            width: 100%;
+            max-height: 88%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 0;
+            box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.25);
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+            display: flex;
+            flex-direction: column;
+        }
+        .holiday-modal-overlay.show .holiday-modal-card {
+            transform: translateY(0);
+        }
+        .holiday-modal-card::-webkit-scrollbar {
+            width: 3px;
+        }
+        .holiday-modal-card::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+        .modal-handle-bar {
+            width: 40px;
+            height: 4px;
+            background: var(--border);
+            border-radius: 4px;
+            margin: 12px auto 4px;
+            flex-shrink: 0;
+        }
+        .modal-close-btn {
+            position: sticky;
+            top: 8px;
+            align-self: flex-end;
+            margin-right: 16px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: var(--surface2);
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            z-index: 5;
+            transition: all var(--transition);
+            flex-shrink: 0;
+        }
+        .modal-close-btn:hover {
+            background: var(--border);
+            transform: scale(1.08);
+        }
+        .modal-body {
+            padding: 8px 22px 32px;
+            flex: 1;
+        }
+        .modal-holiday-icon {
+            font-size: 52px;
+            text-align: center;
+            margin: 4px 0 8px;
+            animation: popIn 0.5s ease;
+        }
+        @keyframes popIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            70% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .modal-holiday-name-am {
+            font-size: 26px;
+            font-weight: 800;
+            text-align: center;
+            color: var(--accent);
+            font-family: var(--font-ethiopic);
+            margin-bottom: 2px;
+        }
+        .modal-holiday-name-en {
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            color: var(--text2);
+            margin-bottom: 4px;
+        }
+        .modal-holiday-cat {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 700;
+            margin: 6px auto;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+        .cat-national {
+            background: #fde8d0;
+            color: #8b5e1a;
+        }
+        .cat-orthodox {
+            background: #e8d5f5;
+            color: #5b2d8e;
+        }
+        .cat-cultural {
+            background: #d5f0e8;
+            color: #1a5e3a;
+        }
+        .cat-islamic {
+            background: #d5e8f5;
+            color: #1a3a5e;
+        }
+        .dark-mode .cat-national {
+            background: #3d2a10;
+            color: #e0b870;
+        }
+        .dark-mode .cat-orthodox {
+            background: #2d1f38;
+            color: #c9a0dc;
+        }
+        .dark-mode .cat-cultural {
+            background: #1a3025;
+            color: #5ec99a;
+        }
+        .dark-mode .cat-islamic {
+            background: #1a2530;
+            color: #7bafd8;
+        }
+        .modal-holiday-date-info {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text3);
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+        .modal-description {
+            font-size: 14px;
+            line-height: 1.75;
+            color: var(--text);
+        }
+        .modal-description .desc-section {
+            margin-bottom: 14px;
+            padding-left: 16px;
+            border-left: 3px solid var(--accent);
+            border-radius: 0 6px 6px 0;
+            transition: all var(--transition);
+        }
+        .modal-description .desc-section.section-history {
+            border-left-color: #8b5e1a;
+        }
+        .modal-description .desc-section.section-rituals {
+            border-left-color: #5b2d8e;
+        }
+        .modal-description .desc-section.section-foods {
+            border-left-color: #c8a945;
+        }
+        .modal-description .desc-section.section-location {
+            border-left-color: #2471a3;
+        }
+        .modal-description .desc-section.section-spiritual {
+            border-left-color: #1b7a3d;
+        }
+        .modal-description .section-label {
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text3);
+            margin-bottom: 4px;
+            display: block;
+        }
+        .modal-description .section-content {
+            font-size: 13.5px;
+            color: var(--text2);
+            line-height: 1.7;
+        }
+        .event-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .event-form input,
+        .event-form select,
+        .event-form textarea {
+            padding: 11px 14px;
+            border-radius: var(--radius-xs);
+            border: 1.5px solid var(--border);
+            font-size: 14px;
+            background: var(--surface);
+            color: var(--text);
+            width: 100%;
+            font-family: var(--font);
+        }
+        .event-card {
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all var(--transition);
+        }
+        .ev-delete {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px 8px;
+            border-radius: 50%;
+            transition: all var(--transition);
+        }
+        .ev-delete:hover {
+            background: var(--holiday-bg);
+        }
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .setting-label {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 14px;
+        }
+        .toggle-switch {
+            width: 50px;
+            height: 28px;
+            background: var(--border);
+            border-radius: 14px;
+            cursor: pointer;
+            position: relative;
+            transition: all var(--transition);
+            flex-shrink: 0;
+        }
+        .toggle-switch.on {
+            background: var(--accent);
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: #fff;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all var(--transition);
+        }
+        .toggle-switch.on::after {
+            left: 24px;
+        }
+        .widget-preview {
+            background: var(--surface2);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--accent);
+            border: 2px dashed var(--border);
+            margin-top: 8px;
+        }
+        .toast {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a1a;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+        }
+        .dark-mode .toast {
+            background: #e8e6e1;
+            color: #1a1a1a;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+        .developer-credit {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text3);
+            margin-top: 16px;
+        }
+        .developer-credit a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .smart-schedule-hint {
+            font-size: 11px;
+            color: var(--text3);
+            text-align: center;
+            margin-top: 4px;
+        }
+        .outside-month {
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body class="dark-body">
+    <div class="phone-frame" id="appContainer">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span class="time-display" id="statusTime">12:00</span>
+            <span style="font-size:11px;color:var(--text3);">📶 🔋 85%</span>
+        </div>
+
+        <!-- App Header -->
+        <div class="app-header">
+            <div>
+                <div class="app-title" id="appTitle">የቀን መቁጠሪያ</div>
+                <div class="app-title-sub" id="headerSubtitle">Ethiopian Calendar Pro</div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="btnDarkMode" title="Toggle Dark Mode">🌓</button>
+                <button class="icon-btn" id="btnLanguage" title="Switch Language">🌐</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Dashboard Panel -->
+            <div class="tab-panel active" id="panel-dashboard">
+                <div class="dashboard-card">
+                    <div class="dual-date-main">
+                        <div class="ethiopian-date-big" id="ethDateBig">መስከረም ፩, ፳፻፲፯</div>
+                        <div class="ethiopian-date-sub" id="ethDateSub">Meskerem 1, 2017</div>
+                        <div class="gregorian-date-mini" id="gregDateMini">Wednesday, September 11, 2024</div>
+                        <div class="time-ethio" id="timeEthio">ቀን ፮:፴ ሰዓት <span class="day-night-indicator day-indicator" id="dayNightDot"></span></div>
+                        <div class="time-greg" id="timeGreg">12:30 PM – Addis Ababa</div>
+                    </div>
+                </div>
+                <div class="snapshot-banner" id="snapshotBanner">
+                    <span>📅</span>
+                    <span id="snapshotText">Today is an ordinary day.</span>
+                </div>
+                <div class="dashboard-card" style="display:flex;justify-content:space-around;text-align:center;padding:16px;">
+                    <div><strong style="color:var(--accent);font-size:22px;" id="statYear">2017</strong><br><small id="statYearLabel">Eth. Year</small></div>
+                    <div><strong style="color:var(--accent2);font-size:22px;" id="statMonthNum">1/13</strong><br><small id="statMonthLabel">Month</small></div>
+                    <div><strong style="color:var(--purple);font-size:22px;" id="statPagume">5 days</strong><br><small id="statPagumeLabel">Pagume</small></div>
+                    <div><strong style="color:var(--blue);font-size:22px;" id="statGap">7 yrs</strong><br><small id="statGapLabel">Gap</small></div>
+                </div>
+            </div>
+
+            <!-- Calendar Panel -->
+            <div class="tab-panel" id="panel-calendar">
+                <div class="month-header">
+                    <button class="month-nav" id="btnPrevMonth">◀</button>
+                    <div>
+                        <div class="month-title" id="calMonthTitle">መስከረም ፳፻፲፯</div>
+                        <div class="greg-month-label" id="calGregRange">Sep 11 – Oct 10, 2024</div>
+                    </div>
+                    <button class="month-nav" id="btnNextMonth">▶</button>
+                </div>
+                <div class="weekday-labels" id="weekdayLabels"></div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:10px;color:var(--text3);justify-content:center;">
+                    <span>🔴 <span id="legHoliday">Holiday</span></span>
+                    <span>🟣 <span id="legFasting">Fasting</span></span>
+                    <span>🟢 <span id="legSunday">Sunday</span></span>
+                    <span>⭐ <span id="legToday">Today</span></span>
+                </div>
+            </div>
+
+            <!-- Converter Panel -->
+            <div class="tab-panel" id="panel-converter">
+                <div class="converter-toggle">
+                    <button class="active" id="btnEthToGreg">Ethiopian → Gregorian</button>
+                    <button id="btnGregToEth">Gregorian → Ethiopian</button>
+                </div>
+                <div class="converter-inputs" id="converterInputs"></div>
+                <button class="convert-btn" id="btnConvert">🔄 <span id="convertBtnLabel">Convert Date</span></button>
+                <div class="convert-result" id="convertResult">Select a date and tap Convert</div>
+            </div>
+
+            <!-- Holidays Panel -->
+            <div class="tab-panel" id="panel-holidays">
+                <div class="holiday-filter-bar" id="holidayFilters">
+                    <span class="filter-chip active" data-filter="all">All</span>
+                    <span class="filter-chip" data-filter="national">🇪🇹 National</span>
+                    <span class="filter-chip" data-filter="orthodox">✝️ Orthodox</span>
+                    <span class="filter-chip" data-filter="islamic">☪️ Islamic</span>
+                    <span class="filter-chip" data-filter="cultural">🎭 Cultural</span>
+                </div>
+                <div style="font-weight:700;font-size:13px;color:var(--text2);margin-bottom:8px;" id="bahireHasabTitle">📐 Bahire Hasab</div>
+                <div style="font-size:11px;color:var(--text3);margin-bottom:10px;" id="bahireHasabInfo"></div>
+                <div id="holidayList"></div>
+            </div>
+
+            <!-- Events Panel -->
+            <div class="tab-panel" id="panel-events">
+                <h4 id="eventsTitle" style="margin-bottom:12px;color:var(--text);">📋 Events</h4>
+                <div class="event-form">
+                    <input type="text" placeholder="Event title..." id="eventTitleInput">
+                    <select id="eventCalendarType">
+                        <option value="ethiopian">Ethiopian Calendar</option>
+                        <option value="gregorian">Gregorian Calendar</option>
+                    </select>
+                    <div style="display:flex;gap:6px;">
+                        <select id="eventMonth" style="flex:2;"></select>
+                        <select id="eventDay" style="flex:1;"></select>
+                        <select id="eventYear" style="flex:1.5;"></select>
+                    </div>
+                    <select id="eventRecurrence">
+                        <option value="none">No recurrence</option>
+                        <option value="every30">Every 30th day (Eth. monthly)</option>
+                        <option value="afterFasika">6 days after Fasika</option>
+                        <option value="weekly">Weekly</option>
+                    </select>
+                    <button class="convert-btn" id="btnAddEvent">+ <span id="addEventLabel">Add Event</span></button>
+                    <div class="smart-schedule-hint" id="smartHint">💡 Smart Scheduling: Anchor events to cultural cycles.</div>
+                </div>
+                <div id="eventList" style="margin-top:14px;"></div>
+            </div>
+
+            <!-- Settings Panel -->
+            <div class="tab-panel" id="panel-settings">
+                <h4 id="settingsTitle" style="margin-bottom:8px;color:var(--text);">⚙️ Settings</h4>
+                <div class="setting-row">
+                    <span class="setting-label" id="darkModeLabel">Dark Mode</span>
+                    <div class="toggle-switch on" id="toggleDarkMode"></div>
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label" id="geezLabel">Ge'ez Numerals</span>
+                    <div class="toggle-switch on" id="toggleGeezNumerals"></div>
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label" id="gregSmallLabel">Show Gregorian Dates</span>
+                    <div class="toggle-switch on" id="toggleGregSmall"></div>
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label" id="langLabel">Language</span>
+                    <select id="settingLanguage" style="padding:8px 12px;border-radius:var(--radius-xs);border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font);">
+                        <option value="am">አማርኛ</option>
+                        <option value="en" selected>English</option>
+                        <option value="tg">ትግርኛ</option>
+                        <option value="om">Afaan Oromoo</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label" id="widgetLabel">Home Screen Widget</span>
+                    <div class="toggle-switch on" id="toggleWidget"></div>
+                </div>
+                <div class="widget-preview" id="widgetPreview">📅 Meskerem 1, 2017 · Sep 11, 2024</div>
+                <div class="developer-credit">
+                    <span id="devBy">Developed by</span> <strong>Yohannis Atinafu</strong><br>
+                    📩 <a href="https://t.me/Omnislayer_Hunter_x13" target="_blank">@Omnislayer_Hunter_x13</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav" id="bottomNav">
+            <button class="nav-item active" data-tab="0"><span class="nav-icon">🏠</span><span class="nav-label">Today</span></button>
+            <button class="nav-item" data-tab="1"><span class="nav-icon">📅</span><span class="nav-label">Calendar</span></button>
+            <button class="nav-item" data-tab="2"><span class="nav-icon">🔄</span><span class="nav-label">Convert</span></button>
+            <button class="nav-item" data-tab="3"><span class="nav-icon">🕯️</span><span class="nav-label">Holidays</span></button>
+            <button class="nav-item" data-tab="4"><span class="nav-icon">📋</span><span class="nav-label">Events</span></button>
+            <button class="nav-item" data-tab="5"><span class="nav-icon">⚙️</span><span class="nav-label">Settings</span></button>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast"></div>
+
+        <!-- Full-Screen Holiday Modal -->
+        <div class="holiday-modal-overlay" id="holidayModalOverlay">
+            <div class="holiday-modal-card">
+                <div class="modal-handle-bar"></div>
+                <button class="modal-close-btn" id="closeHolidayModal">✕</button>
+                <div class="modal-body">
+                    <div class="modal-holiday-icon" id="modalHolidayIcon">🕯️</div>
+                    <div class="modal-holiday-name-am" id="modalHolidayNameAm"></div>
+                    <div class="modal-holiday-name-en" id="modalHolidayNameEn"></div>
+                    <div style="text-align:center;"><span class="modal-holiday-cat" id="modalHolidayCat"></span></div>
+                    <div class="modal-holiday-date-info" id="modalHolidayDateInfo"></div>
+                    <div class="modal-description" id="modalDescription"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ═══════════════════════════════════════
+            // TRANSLATIONS (i18n)
+            // ═══════════════════════════════════════
+            const LANG = {
+                am: {
+                    appTitle: 'የቀን መቁጠሪያ',
+                    headerSubtitle: 'የኢትዮጵያ የቀን መቁጠሪያ',
+                    tabToday: 'ዛሬ',
+                    tabCalendar: 'ቀን መቁጠሪያ',
+                    tabConvert: 'ቀይር',
+                    tabHolidays: 'በዓላት',
+                    tabEvents: 'ክንውኖች',
+                    tabSettings: 'መቼቶች',
+                    weekdayLabels: ['እሑድ', 'ሰኞ', 'ማክሰ', 'ረቡዕ', 'ሐሙስ', 'ዓርብ', 'ቅዳሜ'],
+                    ethMonths: ['መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት', 'መጋቢት', 'ሚያዝያ', 'ግንቦት',
+                        'ሰኔ', 'ሐምሌ', 'ነሐሴ', 'ጳጉሜ'
+                    ],
+                    snapshotOrdinary: 'ዛሬ መደበኛ ቀን ነው።',
+                    snapshotHoliday: 'ዛሬ በዓል ነው።',
+                    snapshotFasting: 'ዛሬ የጾም ቀን ነው።',
+                    snapshotSunday: 'እሑድ ነው።',
+                    statYear: 'ኢት. ዓመት',
+                    statMonth: 'ወር',
+                    statPagume: 'ጳጉሜ',
+                    statGap: 'ልዩነት',
+                    legendHoliday: 'በዓል',
+                    legendFasting: 'ጾም',
+                    legendSunday: 'እሑድ',
+                    legendToday: 'ዛሬ',
+                    convEthToGreg: 'ኢትዮጵያዊ → ጎርጎርያን',
+                    convGregToEth: 'ጎርጎርያን → ኢትዮጵያዊ',
+                    convertBtn: 'ቀይር',
+                    convertPlaceholder: 'ቀን ምረጥና ቀይር የሚለውን ተጫን',
+                    bahireHasabTitle: '📐 ባሕረ ሐሳብ',
+                    eventsTitle: '📋 ክንውኖች',
+                    addEvent: 'ክንውን ጨምር',
+                    smartHint: '💡 ብልህ ቀጠሮ፡ ክንውኖችን ከባህላዊ ዑደቶች ጋር አያይዝ።',
+                    settingsTitle: '⚙️ መቼቶች',
+                    darkMode: 'ጨለማ ሁነታ',
+                    geezNumerals: 'የግእዝ ቁጥሮች',
+                    showGreg: 'የጎርጎርያን ቀን አሳይ',
+                    language: 'ቋንቋ',
+                    widget: 'ሆም ስክሪን ዊጀት',
+                    devBy: 'የተሰራው በ',
+                    sectionHistory: '📜 ታሪካዊ ዳራ',
+                    sectionRituals: '🎭 ወጋዊ ሥርዓቶች',
+                    sectionFoods: '🍲 ባህላዊ ምግቦች',
+                    sectionLocation: '📍 ዋና ቦታዎች',
+                    sectionSpiritual: '🙏 መንፈሳዊ ትርጉም',
+                },
+                en: {
+                    appTitle: 'Ethiopian Calendar',
+                    headerSubtitle: 'Ethiopian Calendar Pro',
+                    tabToday: 'Today',
+                    tabCalendar: 'Calendar',
+                    tabConvert: 'Convert',
+                    tabHolidays: 'Holidays',
+                    tabEvents: 'Events',
+                    tabSettings: 'Settings',
+                    weekdayLabels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+                    ethMonths: ['Meskerem', 'Tikimt', 'Hidar', 'Tahsas', 'Tir', 'Yekatit', 'Megabit', 'Miazia',
+                        'Ginbot', 'Sene', 'Hamle', 'Nehase', 'Pagume'
+                    ],
+                    snapshotOrdinary: 'Today is an ordinary day.',
+                    snapshotHoliday: 'Today is a holiday!',
+                    snapshotFasting: 'Today is a fasting day.',
+                    snapshotSunday: 'Sunday – day of rest.',
+                    statYear: 'Eth. Year',
+                    statMonth: 'Month',
+                    statPagume: 'Pagume',
+                    statGap: 'Gap',
+                    legendHoliday: 'Holiday',
+                    legendFasting: 'Fasting',
+                    legendSunday: 'Sunday',
+                    legendToday: 'Today',
+                    convEthToGreg: 'Ethiopian → Gregorian',
+                    convGregToEth: 'Gregorian → Ethiopian',
+                    convertBtn: 'Convert',
+                    convertPlaceholder: 'Select date and tap Convert',
+                    bahireHasabTitle: '📐 Bahire Hasab',
+                    eventsTitle: '📋 Events',
+                    addEvent: 'Add Event',
+                    smartHint: '💡 Smart Scheduling: Anchor events to cultural cycles.',
+                    settingsTitle: '⚙️ Settings',
+                    darkMode: 'Dark Mode',
+                    geezNumerals: "Ge'ez Numerals",
+                    showGreg: 'Show Gregorian Dates',
+                    language: 'Language',
+                    widget: 'Home Screen Widget',
+                    devBy: 'Developed by',
+                    sectionHistory: '📜 Historical Background',
+                    sectionRituals: '🎭 Traditional Rituals',
+                    sectionFoods: '🍲 Traditional Foods & Clothing',
+                    sectionLocation: '📍 Location Highlights',
+                    sectionSpiritual: '🙏 Spiritual Meaning',
+                },
+                tg: {
+                    appTitle: 'መዓልታዊ መቁጸሪ',
+                    headerSubtitle: 'ናይ ኢትዮጵያ መዓልታዊ መቁጸሪ',
+                    tabToday: 'ሎሚ',
+                    tabCalendar: 'መቁጸሪ',
+                    tabConvert: 'ቀይር',
+                    tabHolidays: 'በዓላት',
+                    tabEvents: 'ክንውናት',
+                    tabSettings: 'ምዕረያ',
+                    weekdayLabels: ['ሰንበት', 'ሰኑይ', 'ሰሉስ', 'ረቡዕ', 'ሓሙስ', 'ዓርቢ', 'ቀዳም'],
+                    ethMonths: ['መስከረም', 'ጥቅምቲ', 'ኅዳር', 'ታኅሣሥ', 'ጥሪ', 'የካቲት', 'መጋቢት', 'ሚያዝያ',
+                        'ግንቦት', 'ሰነ', 'ሓምለ', 'ነሓሰ', 'ጳጉሜ'
+                    ],
+                    snapshotOrdinary: 'ሎሚ ስሩዕ መዓልቲ እያ።',
+                    snapshotHoliday: 'ሎሚ በዓል እዩ።',
+                    snapshotFasting: 'ሎሚ ጾም እዩ።',
+                    snapshotSunday: 'ሰንበት እያ።',
+                    statYear: 'ዓመት',
+                    statMonth: 'ወርሒ',
+                    statPagume: 'ጳጉሜ',
+                    statGap: 'ፍልልይ',
+                    legendHoliday: 'በዓል',
+                    legendFasting: 'ጾም',
+                    legendSunday: 'ሰንበት',
+                    legendToday: 'ሎሚ',
+                    convEthToGreg: 'ኢትዮጵያዊ → ጎርጎርያን',
+                    convGregToEth: 'ጎርጎርያን → ኢትዮጵያዊ',
+                    convertBtn: 'ቀይር',
+                    convertPlaceholder: 'ዕለት ምረጽን ቀይር ጠውቕ',
+                    bahireHasabTitle: '📐 ባሕረ ሐሳብ',
+                    eventsTitle: '📋 ክንውናት',
+                    addEvent: 'ክንውን ወስኽ',
+                    smartHint: '💡 ብልሒ መደብ፡ ክንውናት ምስ ባህላዊ ዑደት ኣተሓሕዝ።',
+                    settingsTitle: '⚙️ ምዕረያ',
+                    darkMode: 'ጸልማት ሁነታ',
+                    geezNumerals: 'ግእዝ ቁጽርታት',
+                    showGreg: 'ጎርጎርያን ዕለት ኣርኢ',
+                    language: 'ቋንቋ',
+                    widget: 'ናይ ቤት ስክሪን ዊጀት',
+                    devBy: 'ዝሰርሖ',
+                    sectionHistory: '📜 ታሪኻዊ ድሕረ ባይታ',
+                    sectionRituals: '🎭 ባህላዊ ሥርዓታት',
+                    sectionFoods: '🍲 ባህላዊ መግቢን ክዳንን',
+                    sectionLocation: '📍 ቦታታት',
+                    sectionSpiritual: '🙏 መንፈሳዊ ትርጉም',
+                },
+                om: {
+                    appTitle: 'Kaaleendara Itoophiyaa',
+                    headerSubtitle: 'Kaaleendara Itoophiyaa Pro',
+                    tabToday: "Har'a",
+                    tabCalendar: 'Kaaleendara',
+                    tabConvert: 'Jijjiiri',
+                    tabHolidays: 'Ayyaanota',
+                    tabEvents: 'Taateewwan',
+                    tabSettings: "Qindaa'ina",
+                    weekdayLabels: ['Dilbata', 'Wiixata', 'Qibxata', 'Roobii', 'Kamisa', 'Jimaata', 'Sanbata'],
+                    ethMonths: ['Meskerem', 'Tikimt', 'Hidar', 'Tahsas', 'Tir', 'Yekatit', 'Megabit', 'Miazia',
+                        'Ginbot', 'Sene', 'Hamle', 'Nehase', 'Pagume'
+                    ],
+                    snapshotOrdinary: "Har'a guyyaa idilee ti.",
+                    snapshotHoliday: "Har'a ayyaana dha!",
+                    snapshotFasting: "Har'a guyyaa soomaa ti.",
+                    snapshotSunday: 'Dilbata – guyyaa boqonnaa.',
+                    statYear: 'Waggaa Itoo.',
+                    statMonth: "Ji'a",
+                    statPagume: 'Pagume',
+                    statGap: 'Garaagarummaa',
+                    legendHoliday: 'Ayyaana',
+                    legendFasting: 'Sooma',
+                    legendSunday: 'Dilbata',
+                    legendToday: "Har'a",
+                    convEthToGreg: 'Itoophiyaa → Giregooriyaa',
+                    convGregToEth: 'Giregooriyaa → Itoophiyaa',
+                    convertBtn: 'Jijjiiri',
+                    convertPlaceholder: 'Guyyaa filiitii Jijjiiri tuqi',
+                    bahireHasabTitle: '📐 Bahire Hasab',
+                    eventsTitle: '📋 Taateewwan',
+                    addEvent: 'Taatee dabali',
+                    smartHint: '💡 Karoora fayyaa: Taateewwan marsaa aadaatti hidhi.',
+                    settingsTitle: "⚙️ Qindaa'ina",
+                    darkMode: 'Haala Dukkanaa',
+                    geezNumerals: "Lakkoofsa Gi'izii",
+                    showGreg: 'Guyyoota Giregooriyaa agarsiisi',
+                    language: 'Afaan',
+                    widget: 'Wiijeetii Iskiriinii Hojii',
+                    devBy: 'Kan hojjate',
+                    sectionHistory: '📜 Seenaa Duubaa',
+                    sectionRituals: '🎭 Aadaa Gochaa',
+                    sectionFoods: '🍲 Nyaataa fi Uffata Aadaa',
+                    sectionLocation: '📍 Bakka Beekamaa',
+                    sectionSpiritual: '🙏 Hiika Hafuuraa',
+                },
+            };
+
+            let currentLang = 'en';
+
+            function t(key) {
+                return (LANG[currentLang] && LANG[currentLang][key]) ? LANG[currentLang][key] : (LANG['en'][
+                    key
+                ] || key);
+            }
+
+            // ═══════════════════════════════════════
+            // ETHIOPIAN CALENDAR ENGINE
+            // ═══════════════════════════════════════
+            const ETH_MONTHS_EN = LANG.en.ethMonths;
+            const GREG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
+                'October', 'November', 'December'
+            ];
+            const GREG_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+            // Ge'ez numeral glyphs
+            const GEEZ_ONES = ['', '፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
+            const GEEZ_TENS = ['', '፲', '፳', '፴', '፵', '፶', '፷', '፸', '፹', '፺'];
+
+            function toGeez(num) {
+                if (num <= 0) return '0';
+                if (num >= 10000) return String(num);
+                let n = num,
+                    res = '';
+                if (n >= 1000) {
+                    let t = Math.floor(n / 1000);
+                    res += (t === 1) ? '፲፻' : (t === 2) ? '፳፻' : String(t) + '፻';
+                    n %= 1000;
+                }
+                if (n >= 100) {
+                    let h = Math.floor(n / 100);
+                    res += (h === 1) ? '፻' : String(h) + '፻';
+                    n %= 100;
+                }
+                if (n >= 10) {
+                    let t = Math.floor(n / 10);
+                    res += GEEZ_TENS[t];
+                    n %= 10;
+                }
+                if (n > 0) res += GEEZ_ONES[n];
+                return res || '፩';
+            }
+
+            function isGregLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0); }
+
+            function isEthLeap(ey) { return ey % 4 === 0; }
+
+            function pagumeDays(ey) { return isEthLeap(ey) ? 6 : 5; }
+
+            function ethToGreg(ey, em, ed) {
+                let offset = isEthLeap(ey) ? 2 : 1;
+                const start = new Date(ey + 7, 8, 10 + offset);
+                let days = 0;
+                for (let m = 1; m < em; m++) days += (m === 13) ? pagumeDays(ey) : 30;
+                days += (ed - 1);
+                const res = new Date(start.getTime() + days * 86400000);
+                return { gy: res.getFullYear(), gm: res.getMonth() + 1, gd: res.getDate(), dow: res.getDay() };
+            }
+
+            function gregToEth(gy, gm, gd) {
+                const gDate = new Date(gy, gm - 1, gd);
+                let ey = gy - 8;
+                if (gm >= 9 && gd >= 11) ey = gy - 7;
+                for (let tryEy = ey - 1; tryEy <= ey + 1; tryEy++) {
+                    const offset = isEthLeap(tryEy) ? 2 : 1;
+                    const start = new Date(tryEy + 7, 8, 10 + offset);
+                    const diff = Math.floor((gDate - start) / 86400000);
+                    const total = 360 + pagumeDays(tryEy);
+                    if (diff >= 0 && diff < total) {
+                        let rem = diff;
+                        let m = 1;
+                        while (m <= 13) {
+                            const md = (m === 13) ? pagumeDays(tryEy) : 30;
+                            if (rem < md) return { ey: tryEy, em: m, ed: rem + 1, dow: gDate.getDay() };
+                            rem -= md;
+                            m++;
+                        }
+                    }
+                }
+                return { ey: gy - 8, em: 1, ed: 1, dow: gDate.getDay() };
+            }
+
+            function getEthiopianTime() {
+                const now = new Date();
+                const gh = now.getHours(),
+                    gm = now.getMinutes();
+                let ethHour = (gh + 6) % 12;
+                if (ethHour === 0) ethHour = 12;
+                const period = (gh >= 6 && gh < 18) ? 'ቀን' : 'ማታ';
+                const isDaytime = (gh >= 6 && gh < 18);
+                return {
+                    ethHour,
+                    ethMinute: gm,
+                    period,
+                    isDaytime,
+                    gregTimeStr: now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit',
+                        hour12: true })
+                };
+            }
+
+            // ═══════════════════════════════════════
+            // HOLIDAY DATA WITH RICH DESCRIPTIONS
+            // ═══════════════════════════════════════
+            const HOLIDAYS = [{
+                em: 1,
+                ed: 1,
+                nameAm: 'እንቁጣጣሽ',
+                nameEn: 'Enkutatash',
+                cat: 'national',
+                icon: '🌟',
+                descHistory: 'Enkutatash, meaning "gift of jewels" in Amharic, marks the Ethiopian New Year on Meskerem 1. Its origins trace back over 3,000 years to the Queen of Sheba\'s return from Jerusalem after visiting King Solomon. Upon her return, her people welcomed her with gifts of jewels (enku), giving the holiday its name. The Ethiopian calendar year is approximately 7–8 years behind the Gregorian calendar due to different calculations of the Annunciation date.',
+                descRituals: 'The celebration begins on New Year\'s Eve with the lighting of bonfires (chibo) and singing. On the day itself, young girls dressed in traditional white clothing go door-to-door singing "Abebayehosh," receiving bread or money in return. Families gather for large feasts, and people exchange greetings of "Melkam Addis Amet" (Happy New Year). Bouquets of bright yellow Meskel daisies (adey abeba) blanket the hills and are used for decoration.',
+                descFoods: 'Traditional foods include doro wat (spicy chicken stew), kitfo (minced raw beef), injera, and difo dabo (large wheat bread baked with blessings). Coffee ceremonies are central to the celebration. People dress in beautiful white traditional attire (habesha kemis for women, often with intricate embroidery).',
+                descLocation: 'Celebrated nationwide with particular vibrancy in Addis Ababa, where streets fill with music and dancing. The Meskel Square area becomes a focal point for celebrations, and Entoto Mountain offers panoramic views of the city adorned with yellow flowers.',
+                descSpiritual: 'The Ethiopian New Year coincides with the end of the rainy season and the beginning of harvest, symbolizing renewal and hope. In Orthodox tradition, it also marks the beginning of a new liturgical cycle. Many attend church services to give thanks for the past year and pray for blessings in the new one.',
+            }, {
+                em: 1,
+                ed: 17,
+                nameAm: 'መስቀል',
+                nameEn: 'Meskel',
+                cat: 'orthodox',
+                icon: '🔥',
+                descHistory: 'Meskel commemorates the discovery of the True Cross by Empress Helena (Queen Eleni) in Jerusalem in the 4th century AD. According to tradition, Empress Helena had a dream in which she was told to light a bonfire, and the smoke would lead her to the burial site of the True Cross. The smoke rose high and then descended to the ground, marking the spot where the cross was found.',
+                descRituals: 'The centerpiece of Meskel is the Demera – a massive bonfire ceremony held on Meskel Eve. A tall pyramid of wood decorated with daisies and ribbons is built in public squares. Priests in colorful robes lead prayers and hymns before lighting the bonfire. The direction of the smoke is interpreted as an omen for the coming year.',
+                descFoods: 'Festive meals include beyaynetu (combination platter of various stews on injera), tibs (sautéed meat), and traditional honey wine (tej). Special bread called "difo dabo" is baked. People dress in their finest white traditional clothes, and the yellow Meskel daisy (adey abeba) is worn and used as decoration.',
+                descLocation: 'The most famous celebration takes place at Meskel Square in Addis Ababa, where tens of thousands gather for the Demera ceremony. The historic city of Axum in Tigray also holds significant Meskel celebrations.',
+                descSpiritual: 'Meskel symbolizes the triumph of light over darkness and the power of faith to reveal truth. It is one of the most important Orthodox festivals, celebrating the cross as a symbol of salvation.',
+            }, {
+                em: 1,
+                ed: 23,
+                nameAm: 'ኢሬቻ',
+                nameEn: 'Irreecha',
+                cat: 'cultural',
+                icon: '🌿',
+                descHistory: 'Irreecha is the Oromo people\'s ancient thanksgiving festival, celebrated for centuries as a way to honor Waaqa (God) for the blessings of the past year and to pray for peace and prosperity. It marks the end of the rainy season and the beginning of the harvest. Irreecha has deep roots in the Gadaa system, the traditional Oromo democratic governance structure recognized by UNESCO.',
+                descRituals: 'Participants dress in beautiful white cultural attire and carry bundles of green grass (marga) and flowers to sacred water bodies. Led by Abba Gadaa (spiritual leaders), the community offers prayers, songs, and blessings. The grass and flowers are dipped in water and placed on the ground as an offering.',
+                descFoods: 'Traditional Oromo foods include marqaa (porridge), ittoo (thick stew), buna qalaa (coffee ceremony with butter), and ancootee (roasted grain snacks). Clothing is predominantly white, with women wearing beaded jewelry and headscarves.',
+                descLocation: 'The most famous Irreecha celebration takes place at Lake Hora Arsadi in Bishoftu (Debre Zeit), where over a million people gather annually. The scenic beauty of the Great Rift Valley lakes adds profound natural splendor.',
+                descSpiritual: 'Irreecha represents gratitude, renewal, and the harmony between humans, nature, and the divine. The act of placing grass in water symbolizes returning to the source of life, asking for continued blessings and cleansing of past troubles.',
+            }, {
+                em: 4,
+                ed: 29,
+                nameAm: 'ገና',
+                nameEn: 'Genna (Christmas)',
+                cat: 'orthodox',
+                icon: '⭐',
+                descHistory: 'Genna is the Ethiopian Orthodox celebration of the birth of Jesus Christ, observed on Tahsas 29 (January 7 Gregorian). The Ethiopian Orthodox Church follows the ancient Julian calendar. The celebration has been observed since Christianity was adopted as the state religion in the 4th century AD under King Ezana of Axum.',
+                descRituals: 'The holiday is preceded by a 43-day fasting period (Tsome Gahad). On Genna Eve, worshippers attend an all-night church service (wazema) with chanting, drumming, and frankincense. A traditional hockey-like game called "genna" is played in open fields.',
+                descFoods: 'After the long fast, the Genna feast is abundant: doro wat, kitfo, injera, and tej (honey wine) are essential. Special Genna bread is baked. People wear their finest white traditional clothing.',
+                descLocation: 'The most breathtaking Genna celebrations occur in Lalibela, where thousands of pilgrims gather at the rock-hewn churches, illuminated by candlelight. Gondar and Axum also host magnificent celebrations.',
+                descSpiritual: 'Genna celebrates the incarnation of Christ and God\'s love for humanity. The long fast teaches self-discipline and spiritual preparation. The all-night vigil symbolizes watching for the coming of the Light of the World.',
+            }, {
+                em: 5,
+                ed: 11,
+                nameAm: 'ጥምቀት',
+                nameEn: 'Timkat',
+                cat: 'orthodox',
+                icon: '💧',
+                descHistory: 'Timkat celebrates the baptism of Jesus Christ in the Jordan River by John the Baptist. It is one of the most significant and visually spectacular holidays in Ethiopia, dating back to the early centuries of Ethiopian Christianity.',
+                descRituals: 'The most distinctive element is the procession of the Tabot – a consecrated replica of the Ark of the Covenant. On Timkat Eve (Ketera), Tabots are carried by priests under ornate brocade umbrellas to a body of water. At dawn, the water is blessed, and the faithful are sprinkled with or immersed in the blessed water.',
+                descFoods: 'Festive foods include doro wat, kitfo, beyaynetu, and tej. White traditional dress dominates, with priests wearing elaborate embroidered robes. The umbrellas (debab) used in processions are works of art.',
+                descLocation: 'The most renowned Timkat celebration takes place at the Fasilides Bath in Gondar. Addis Ababa\'s Jan Meda grounds host massive processions. Lalibela and Axum offer uniquely historic settings.',
+                descSpiritual: 'Timkat represents spiritual cleansing, renewal, and public affirmation of faith. It commemorates the moment when Christ was revealed as the Son of God and the Holy Trinity was manifested.',
+            }, {
+                em: 6,
+                ed: 23,
+                nameAm: 'የአድዋ ድል',
+                nameEn: 'Adwa Victory Day',
+                cat: 'national',
+                icon: '🛡️',
+                descHistory: 'Adwa Victory Day commemorates the historic Battle of Adwa on March 1, 1896, where Ethiopian forces under Emperor Menelik II decisively defeated the invading Italian army. This was the first major victory of an African nation over a European colonial power, making Ethiopia a symbol of African resistance worldwide.',
+                descRituals: 'The day is marked by official ceremonies, military parades, wreath-laying at monuments, and speeches honoring the heroes of Adwa. The Ethiopian flag is displayed prominently, and people wear national colors of green, yellow, and red.',
+                descFoods: 'Patriotic gatherings feature traditional Ethiopian cuisine: injera with various wots, kitfo, tej, and tella. Many wear traditional warrior-inspired attire or modern clothing in national colors.',
+                descLocation: 'Main commemorations take place in Adwa town in Tigray region. Addis Ababa hosts large ceremonies at Menelik Square. Regional capitals across Ethiopia hold their own observances.',
+                descSpiritual: 'Adwa Victory Day embodies national pride, sovereignty, and the spirit of resistance. Priests accompanied the army to battle, carrying Ark of the Covenant replicas for spiritual protection.',
+            }, {
+                em: 9,
+                ed: 20,
+                nameAm: 'የሕዝቦች ቀን',
+                nameEn: "Peoples' Day",
+                cat: 'national',
+                icon: '🌈',
+                descHistory: "Peoples' Day celebrates Ethiopia's rich ethnic and cultural diversity. Ethiopia is home to over 80 distinct ethnic groups speaking more than 90 languages, making it one of the most diverse nations in Africa. The holiday was established after the adoption of the federal constitution.",
+                descRituals: 'Colorful cultural festivals showcase the music, dance, dress, and traditions of Ethiopia\'s many ethnic groups. Speeches emphasize unity in diversity and the importance of peaceful coexistence.',
+                descFoods: 'A spectacular variety of foods from across Ethiopia is displayed: injera and wot of the highlands, kitfo of the south, marqaa of Oromia, tihlo of Tigray, and diverse dishes of Somali, Afar, Sidama, and other communities.',
+                descLocation: 'Major celebrations occur in regional capitals and Addis Ababa at Meskel Square or the Millennium Hall. Cultural centers and museums host special exhibitions.',
+                descSpiritual: "Peoples' Day emphasizes that diversity is a strength, not a weakness. It promotes mutual respect and the celebration of what makes each Ethiopian community unique while recognizing shared national identity.",
+            }, {
+                em: 12,
+                ed: 15,
+                nameAm: 'ፍልሰታ',
+                nameEn: 'Filseta',
+                cat: 'orthodox',
+                icon: '👑',
+                descHistory: 'Filseta commemorates the Dormition and Assumption of the Virgin Mary into Heaven. It is one of the most important Marian feasts in the Ethiopian Orthodox Church, reflecting deep devotion to the Virgin Mary as protector and intercessor for the nation.',
+                descRituals: 'Preceded by a 15-day fasting period (Tsome Filseta). On the eve, all-night prayer vigils are held. The liturgy includes beautiful Marian hymns (Wedasse Mariam). Processions with icons of the Virgin Mary take place.',
+                descFoods: 'After the 15-day fast, families gather for festive meals featuring doro wat, injera, and special breads baked in honor of Mary. White traditional clothing is worn, and women often wear netela draped over their heads.',
+                descLocation: 'Significant celebrations occur at churches dedicated to the Virgin Mary. The Church of St. Mary of Zion in Axum is particularly important. Entoto Maryam Church overlooking Addis Ababa also hosts large pilgrimages.',
+                descSpiritual: 'Filseta teaches about honor and reverence due to the Virgin Mary as the Mother of God. The fasting period teaches spiritual discipline, while the celebration affirms belief in resurrection and hope of eternal life.',
+            }, {
+                em: 12,
+                ed: 19,
+                nameAm: 'ቡሄ',
+                nameEn: 'Buhe',
+                cat: 'cultural',
+                icon: '🔥',
+                descHistory: 'Buhe marks the Transfiguration of Jesus Christ on Mount Tabor. Over time, it has become a beloved cultural festival especially enjoyed by children and young people in the central and northern highlands.',
+                descRituals: 'The most characteristic ritual is the lighting of bonfires (chibo) in the evening. Groups of boys go from house to house singing traditional Buhe songs. The bonfires symbolize the light of the Transfiguration and serve as community gatherings.',
+                descFoods: 'A special bread called "mulmul" or "buhe dabo" is prepared – a large, round wheat bread decorated with cross patterns. Injera with various stews and roasted meat are enjoyed.',
+                descLocation: 'Buhe is celebrated throughout Amhara and Tigray regions. Rural villages come alive with bonfires dotting the hillsides. Cities like Bahir Dar and Mekelle organize communal celebrations.',
+                descSpiritual: 'Buhe celebrates the Transfiguration – when Christ revealed His divine glory. It teaches that spiritual vision requires preparation and that moments of divine revelation strengthen faith.',
+            }, {
+                em: 12,
+                ed: 20,
+                nameAm: 'አሸንዳ',
+                nameEn: 'Ashenda',
+                cat: 'cultural',
+                icon: '💃',
+                descHistory: 'Ashenda is a vibrant girls\' and young women\'s festival celebrated primarily in Tigray and Amhara regions. Its origins are ancient, possibly predating Christianity. The name comes from the "ashenda" – tall grass braided into hair as part of the celebration.',
+                descRituals: 'For several days, young girls and women dress in beautiful traditional clothes, braid ashenda grass into their hair, and go from house to house singing, dancing, and playing drums. Elders give gifts of money, food, or drinks.',
+                descFoods: 'Special foods include kolo (roasted barley), dabo (bread), tihlo, and various stews. Young women wear their finest habesha kemis with intricate embroidery, colorful jewelry, and ashenda grass braided into elaborate hairstyles.',
+                descLocation: 'Most famously celebrated in Tigray, particularly Mekelle, Axum, and Adwa. In Amhara region, known as Shadey and celebrated in Lalibela and Gondar.',
+                descSpiritual: 'Ashenda celebrates girlhood, womanhood, and the joy of community. It provides a culturally sanctioned space for young women to express themselves freely and be celebrated by the community.',
+            }, ];
+
+            // Dynamic holiday descriptions
+            const DYNAMIC_HOLIDAY_DESCS = {
+                fasika: {
+                    icon: '✝️',
+                    descHistory: 'Fasika (Ethiopian Easter) is the most important holiday in the Ethiopian Orthodox Church, celebrating the Resurrection of Jesus Christ. It follows the ancient Alexandrian computation and falls on a different date each year, always after the Great Lent. Fasika marks the culmination of the longest and most rigorous fasting season in Christendom.',
+                    descRituals: 'Fasika is preceded by the 55-day Great Lent (Hudade). On the night before Fasika, an all-night vigil is held. At midnight, the declaration "Christ is Risen!" rings out. Church services are filled with joyous chanting, drumming, and ululation. The fast is broken with a grand feast at dawn.',
+                    descFoods: 'The Fasika feast is legendary: doro wat is the centerpiece, symbolizing resurrection. Kitfo, injera, dulet, and tej are essential. Special Easter bread (fasika dabo) is baked with elaborate decorations.',
+                    descLocation: 'Lalibela hosts the most iconic Fasika celebrations with thousands of pilgrims at the rock-hewn churches. Addis Ababa, Gondar, and Axum also host magnificent services.',
+                    descSpiritual: 'Fasika represents the triumph of life over death, hope over despair, and light over darkness. The long fast teaches discipline and empathy. The resurrection is the cornerstone of Christian faith.',
+                },
+                greatLent: {
+                    icon: '🙏',
+                    descHistory: 'The Great Lent (Abiy Tsom or Hudade) is the 55-day fasting season preceding Fasika in the Ethiopian Orthodox Church. It is the longest and most rigorous fasting period in Christianity, inspired by Christ\'s 40-day fast in the wilderness plus additional days of preparation.',
+                    descRituals: 'During Great Lent, the faithful abstain completely from meat, dairy, eggs, and all animal products. Only one vegan meal is permitted per day, taken after 3 PM. Church attendance increases dramatically with daily services, prostrations, and prayer.',
+                    descFoods: 'Lenten foods are entirely plant-based: shiro wat, misir wat, atakilt, gomen, and various vegetable dishes. Injera made from teff remains the staple. The cuisine, though restricted, is flavorful and sustaining.',
+                    descLocation: 'Observed throughout Ethiopia in Orthodox Christian communities. Monastery churches such as Debre Libanos and the rock-hewn churches of Tigray offer profoundly atmospheric settings for Lenten prayer.',
+                    descSpiritual: 'The Great Lent teaches mastery over bodily desires, empathy for the poor, and intense spiritual focus. By sharing in Christ\'s suffering through fasting, believers prepare their hearts for the joy of Resurrection at Fasika.',
+                },
+            };
+
+            function calculateFasika(ey) {
+                const g = (ey % 19) + 1;
+                const epact = (g * 11) % 30;
+                let fm = (44 - epact) % 30;
+                if (fm === 0) fm = 30;
+                const gd = ethToGreg(ey, 8, fm);
+                let daysToSun = (7 - gd.dow) % 7;
+                if (daysToSun === 0) daysToSun = 7;
+                const easterG = new Date(gd.gy, gd.gm - 1, gd.gd + daysToSun);
+                const eth = gregToEth(easterG.getFullYear(), easterG.getMonth() + 1, easterG.getDate());
+                return eth;
+            }
+
+            function getBahireHasabInfo(ey) {
+                const fasika = calculateFasika(ey);
+                let ls = { em: fasika.em, ed: fasika.ed - 55, ey: fasika.ey };
+                if (ls.ed <= 0) {
+                    ls.em--;
+                    if (ls.em <= 0) { ls.em = 13;
+                        ls.ey--; }
+                    ls.ed += (ls.em === 13 ? pagumeDays(ls.ey) : 30);
+                }
+                const fasikaStr = `${ETH_MONTHS_EN[fasika.em-1]} ${fasika.ed}, ${fasika.ey}`;
+                const lentStr = `${ETH_MONTHS_EN[ls.em-1]} ${ls.ed}, ${ls.ey}`;
+                return { fasika, lentStart: ls, fasikaStr, lentStr };
+            }
+
+            function checkFastingDay(em, ed, ey) {
+                if (em === 12 && ed >= 1 && ed <= 15) return true;
+                const bh = getBahireHasabInfo(ey);
+                if (em === bh.lentStart.em && ed >= bh.lentStart.ed && bh.lentStart.em === bh.fasika.em) return true;
+                if (em > bh.lentStart.em && em < bh.fasika.em) return true;
+                if (em === bh.fasika.em && ed < bh.fasika.ed) return true;
+                const g = ethToGreg(ey, em, ed);
+                return (g.dow === 3 || g.dow === 5);
+            }
+
+            // ═══════════════════════════════════════
+            // APP STATE
+            // ═══════════════════════════════════════
+            const state = {
+                darkMode: true,
+                useGeezNumerals: true,
+                showGregSmall: true,
+                widgetEnabled: true,
+                currentTab: 0,
+                calendarMonth: 1,
+                calendarYear: 2017,
+                converterMode: 'ethToGreg',
+                events: [],
+                activeHolidayFilter: 'all',
+            };
+
+            // Use actual current date
+            const todayGreg = new Date();
+            const todayEth = gregToEth(todayGreg.getFullYear(), todayGreg.getMonth() + 1, todayGreg.getDate());
+            state.calendarMonth = todayEth.em;
+            state.calendarYear = todayEth.ey;
+
+            let currentDisplayedHolidays = [];
+
+            // ═══════════════════════════════════════
+            // UI UPDATE FUNCTIONS
+            // ═══════════════════════════════════════
+            function updateDashboard() {
+                const now = new Date();
+                const eth = gregToEth(now.getFullYear(), now.getMonth() + 1, now.getDate());
+                const ethTime = getEthiopianTime();
+                const ethMonths = LANG[currentLang].ethMonths;
+
+                document.getElementById('ethDateBig').textContent =
+                    `${ethMonths[eth.em-1]} ${state.useGeezNumerals?toGeez(eth.ed):eth.ed}, ${state.useGeezNumerals?toGeez(eth.ey):eth.ey}`;
+                document.getElementById('ethDateSub').textContent =
+                    `${ETH_MONTHS_EN[eth.em-1]} ${eth.ed}, ${eth.ey}`;
+                document.getElementById('gregDateMini').textContent =
+                    `${DAY_NAMES[now.getDay()]}, ${GREG_MONTHS[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+                document.getElementById('timeEthio').innerHTML =
+                    `${ethTime.period} ${toGeez(ethTime.ethHour)}:${String(ethTime.ethMinute).padStart(2,'0')} ሰዓት <span class="day-night-indicator ${ethTime.isDaytime?'day-indicator':'night-indicator'}"></span>`;
+                document.getElementById('timeGreg').textContent =
+                    `${ethTime.gregTimeStr} – Addis Ababa`;
+
+                const holiday = HOLIDAYS.find(h => h.em === eth.em && h.ed === eth.ed);
+                const isFasting = checkFastingDay(eth.em, eth.ed, eth.ey);
+                const banner = document.getElementById('snapshotBanner');
+                banner.className = 'snapshot-banner';
+                if (holiday) {
+                    banner.classList.add('holiday');
+                    document.getElementById('snapshotText').textContent = t('snapshotHoliday');
+                } else if (isFasting) {
+                    banner.classList.add('fasting');
+                    document.getElementById('snapshotText').textContent = t('snapshotFasting');
+                } else if (now.getDay() === 0) {
+                    document.getElementById('snapshotText').textContent = t('snapshotSunday');
+                } else {
+                    document.getElementById('snapshotText').textContent = t('snapshotOrdinary');
+                }
+
+                document.getElementById('statYear').textContent = eth.ey;
+                document.getElementById('statMonthNum').textContent = `${eth.em}/13`;
+                document.getElementById('statPagume').textContent = `${pagumeDays(eth.ey)} days`;
+                document.getElementById('statGap').textContent = `${now.getFullYear()-eth.ey} yrs`;
+
+                const bhInfo = getBahireHasabInfo(eth.ey);
+                document.getElementById('bahireHasabInfo').textContent =
+                    `Fasika: ${bhInfo.fasikaStr} · Lent begins: ${bhInfo.lentStr}`;
+
+                document.getElementById('widgetPreview').textContent =
+                    `📅 ${ethMonths[eth.em-1]} ${state.useGeezNumerals?toGeez(eth.ed):eth.ed}, ${state.useGeezNumerals?toGeez(eth.ey):eth.ey} · ${GREG_MONTHS_SHORT[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+            }
+
+            function renderCalendarGrid() {
+                const cm = state.calendarMonth,
+                    cy = state.calendarYear;
+                const daysInMonth = (cm === 13) ? pagumeDays(cy) : 30;
+                const ethMonths = LANG[currentLang].ethMonths;
+
+                document.getElementById('calMonthTitle').textContent =
+                    `${ethMonths[cm-1]} ${state.useGeezNumerals?toGeez(cy):cy}`;
+                const fg = ethToGreg(cy, cm, 1),
+                    lg = ethToGreg(cy, cm, daysInMonth);
+                document.getElementById('calGregRange').textContent =
+                    `${GREG_MONTHS_SHORT[fg.gm-1]} ${fg.gd} – ${GREG_MONTHS_SHORT[lg.gm-1]} ${lg.gd}, ${lg.gy}`;
+
+                const grid = document.getElementById('calendarGrid');
+                grid.innerHTML = '';
+                const now = new Date();
+
+                for (let i = 0; i < fg.dow; i++) {
+                    const c = document.createElement('div');
+                    c.className = 'cal-cell outside-month';
+                    c.innerHTML = '<span class="eth-num">·</span>';
+                    grid.appendChild(c);
+                }
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const gd = ethToGreg(cy, cm, d);
+                    const isToday = (gd.gy === now.getFullYear() && gd.gm === now.getMonth() + 1 && gd.gd === now
+                        .getDate());
+                    const cell = document.createElement('div');
+                    cell.className = 'cal-cell';
+                    if (isToday) cell.classList.add('today');
+                    if (gd.dow === 0 && !isToday) cell.classList.add('sunday');
+                    const holiday = HOLIDAYS.find(h => h.em === cm && h.ed === d);
+                    if (holiday && !isToday) cell.classList.add('holiday-cell');
+                    if (checkFastingDay(cm, d, cy) && !holiday && !isToday) cell.classList.add('fasting-cell');
+                    cell.innerHTML =
+                        `<span class="eth-num">${state.useGeezNumerals?toGeez(d):d}</span>${state.showGregSmall?`<span class="greg-num">${gd.gd}/${gd.gm}</span>`:''}`;
+                    grid.appendChild(cell);
+                }
+            }
+
+            function updateConverterUI() {
+                const container = document.getElementById('converterInputs');
+                const mode = state.converterMode;
+                container.innerHTML = '';
+                const now = new Date();
+                if (mode === 'ethToGreg') {
+                    const cur = gregToEth(now.getFullYear(), now.getMonth() + 1, now.getDate());
+                    container.innerHTML = `
+                    <div class="converter-row"><label>Month</label><select id="convEthMonth">${ETH_MONTHS_EN.map((m,i)=>`<option value="${i+1}" ${i+1===cur.em?'selected':''}>${m}</option>`).join('')}</select></div>
+                    <div class="converter-row"><label>Day</label><select id="convEthDay">${Array.from({length:30},(_,i)=>`<option value="${i+1}" ${i+1===cur.ed?'selected':''}>${i+1}</option>`).join('')}</select></div>
+                    <div class="converter-row"><label>Year</label><select id="convEthYear">${Array.from({length:20},(_,i)=>{const y=cur.ey-5+i;return `<option value="${y}" ${y===cur.ey?'selected':''}>${y}</option>`;}).join('')}</select></div>`;
+                } else {
+                    container.innerHTML = `
+                    <div class="converter-row"><label>Month</label><select id="convGregMonth">${GREG_MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===now.getMonth()+1?'selected':''}>${m}</option>`).join('')}</select></div>
+                    <div class="converter-row"><label>Day</label><select id="convGregDay">${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${i+1===now.getDate()?'selected':''}>${i+1}</option>`).join('')}</select></div>
+                    <div class="converter-row"><label>Year</label><select id="convGregYear">${Array.from({length:20},(_,i)=>{const y=now.getFullYear()-5+i;return `<option value="${y}" ${y===now.getFullYear()?'selected':''}>${y}</option>`;}).join('')}</select></div>`;
+                }
+            }
+
+            function performConversion() {
+                const res = document.getElementById('convertResult');
+                if (state.converterMode === 'ethToGreg') {
+                    const em = parseInt(document.getElementById('convEthMonth')?.value || 1);
+                    const ed = parseInt(document.getElementById('convEthDay')?.value || 1);
+                    const ey = parseInt(document.getElementById('convEthYear')?.value || 2017);
+                    const g = ethToGreg(ey, em, ed);
+                    res.textContent =
+                        `${ETH_MONTHS_EN[em-1]} ${ed}, ${ey} → ${DAY_NAMES[g.dow]}, ${GREG_MONTHS[g.gm-1]} ${g.gd}, ${g.gy}`;
+                } else {
+                    const gm = parseInt(document.getElementById('convGregMonth')?.value || 1);
+                    const gd = parseInt(document.getElementById('convGregDay')?.value || 1);
+                    const gy = parseInt(document.getElementById('convGregYear')?.value || 2024);
+                    const e = gregToEth(gy, gm, gd);
+                    res.textContent =
+                        `${GREG_MONTHS[gm-1]} ${gd}, ${gy} → ${ETH_MONTHS_EN[e.em-1]} ${e.ed}, ${e.ey}`;
+                }
+            }
+
+            function openHolidayModal(holidayData) {
+                const overlay = document.getElementById('holidayModalOverlay');
+                document.getElementById('modalHolidayIcon').textContent = holidayData.icon || '🕯️';
+                document.getElementById('modalHolidayNameAm').textContent = holidayData.nameAm || '';
+                document.getElementById('modalHolidayNameEn').textContent = holidayData.nameEn || '';
+                const catEl = document.getElementById('modalHolidayCat');
+                catEl.textContent = (holidayData.cat || '').toUpperCase();
+                catEl.className = 'modal-holiday-cat';
+                if (holidayData.cat === 'national') catEl.classList.add('cat-national');
+                if (holidayData.cat === 'orthodox') catEl.classList.add('cat-orthodox');
+                if (holidayData.cat === 'cultural') catEl.classList.add('cat-cultural');
+                if (holidayData.cat === 'islamic') catEl.classList.add('cat-islamic');
+                document.getElementById('modalHolidayDateInfo').textContent = holidayData.dateLabel || '';
+
+                let descHTML = '';
+                if (holidayData.descHistory) descHTML +=
+                    `<div class="desc-section section-history"><span class="section-label">${t('sectionHistory')}</span><div class="section-content">${holidayData.descHistory}</div></div>`;
+                if (holidayData.descRituals) descHTML +=
+                    `<div class="desc-section section-rituals"><span class="section-label">${t('sectionRituals')}</span><div class="section-content">${holidayData.descRituals}</div></div>`;
+                if (holidayData.descFoods) descHTML +=
+                    `<div class="desc-section section-foods"><span class="section-label">${t('sectionFoods')}</span><div class="section-content">${holidayData.descFoods}</div></div>`;
+                if (holidayData.descLocation) descHTML +=
+                    `<div class="desc-section section-location"><span class="section-label">${t('sectionLocation')}</span><div class="section-content">${holidayData.descLocation}</div></div>`;
+                if (holidayData.descSpiritual) descHTML +=
+                    `<div class="desc-section section-spiritual"><span class="section-label">${t('sectionSpiritual')}</span><div class="section-content">${holidayData.descSpiritual}</div></div>`;
+
+                document.getElementById('modalDescription').innerHTML = descHTML;
+                overlay.classList.add('show');
+                const card = overlay.querySelector('.holiday-modal-card');
+                if (card) card.scrollTop = 0;
+            }
+
+            function closeHolidayModal() {
+                document.getElementById('holidayModalOverlay').classList.remove('show');
+            }
+
+            function renderHolidayList() {
+                const list = document.getElementById('holidayList');
+                const filter = state.activeHolidayFilter;
+                const cy = state.calendarYear;
+                const ethMonths = LANG[currentLang].ethMonths;
+
+                let holidays = [...HOLIDAYS];
+                const bh = getBahireHasabInfo(cy);
+
+                const fasikaHoliday = {
+                    em: bh.fasika.em,
+                    ed: bh.fasika.ed,
+                    nameAm: 'ፋሲካ',
+                    nameEn: 'Fasika (Easter)',
+                    cat: 'orthodox',
+                    icon: DYNAMIC_HOLIDAY_DESCS.fasika.icon,
+                    descHistory: DYNAMIC_HOLIDAY_DESCS.fasika.descHistory,
+                    descRituals: DYNAMIC_HOLIDAY_DESCS.fasika.descRituals,
+                    descFoods: DYNAMIC_HOLIDAY_DESCS.fasika.descFoods,
+                    descLocation: DYNAMIC_HOLIDAY_DESCS.fasika.descLocation,
+                    descSpiritual: DYNAMIC_HOLIDAY_DESCS.fasika.descSpiritual,
+                    dateLabel: `${ethMonths[bh.fasika.em-1]} ${bh.fasika.ed}, ${bh.fasika.ey}`,
+                    isDynamic: true,
+                };
+                const lentHoliday = {
+                    em: bh.lentStart.em,
+                    ed: bh.lentStart.ed,
+                    nameAm: 'ዐቢይ ጾም',
+                    nameEn: 'Great Lent begins',
+                    cat: 'orthodox',
+                    icon: DYNAMIC_HOLIDAY_DESCS.greatLent.icon,
+                    descHistory: DYNAMIC_HOLIDAY_DESCS.greatLent.descHistory,
+                    descRituals: DYNAMIC_HOLIDAY_DESCS.greatLent.descRituals,
+                    descFoods: DYNAMIC_HOLIDAY_DESCS.greatLent.descFoods,
+                    descLocation: DYNAMIC_HOLIDAY_DESCS.greatLent.descLocation,
+                    descSpiritual: DYNAMIC_HOLIDAY_DESCS.greatLent.descSpiritual,
+                    dateLabel: `${ethMonths[bh.lentStart.em-1]} ${bh.lentStart.ed}, ${bh.lentStart.ey}`,
+                    isDynamic: true,
+                };
+                holidays.push(fasikaHoliday);
+                holidays.push(lentHoliday);
+
+                holidays = holidays.map(h => {
+                    if (!h.dateLabel) h.dateLabel = `${ethMonths[h.em-1]} ${h.ed}`;
+                    return h;
+                });
+                if (filter !== 'all') holidays = holidays.filter(h => h.cat === filter);
+                holidays.sort((a, b) => a.em - b.em || a.ed - b.ed);
+
+                currentDisplayedHolidays = holidays;
+                list.innerHTML = holidays.map((h, idx) => `
+                <div class="holiday-list-item" data-holiday-index="${idx}">
+                    <span style="font-size:24px;">${h.icon||'🕯️'}</span>
+                    <div style="flex:1;"><strong style="color:var(--text);">${h.nameAm} · ${h.nameEn}</strong><br><small style="color:var(--text3);">${h.dateLabel} · <span class="modal-holiday-cat cat-${h.cat}">${h.cat.toUpperCase()}</span></small></div>
+                    <span style="font-size:14px;color:var(--text3);">›</span>
+                </div>`).join('');
+
+                list.querySelectorAll('.holiday-list-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const idx = parseInt(item.dataset.holidayIndex);
+                        if (currentDisplayedHolidays[idx]) openHolidayModal(
+                            currentDisplayedHolidays[idx]);
+                    });
+                });
+            }
+
+            function renderEvents() {
+                const list = document.getElementById('eventList');
+                if (!state.events.length) {
+                    list.innerHTML =
+                        '<p style="color:var(--text3);text-align:center;padding:20px;">No events yet. Add one above!</p>';
+                    return;
+                }
+                list.innerHTML = state.events.map((ev, i) =>
+                    `<div class="event-card"><div><strong style="color:var(--text);">${ev.title}</strong><br><small style="color:var(--text3);">${ev.dateLabel}</small></div><button class="ev-delete" data-index="${i}" style="cursor:pointer;background:none;border:none;font-size:18px;">🗑️</button></div>`
+                ).join('');
+                list.querySelectorAll('.ev-delete').forEach(b => b.addEventListener('click', function() {
+                    state.events.splice(parseInt(this.dataset.index), 1);
+                    renderEvents();
+                    showToast('Event deleted');
+                }));
+            }
+
+            function updateEventFormSelects() {
+                const calType = document.getElementById('eventCalendarType').value;
+                const monthSel = document.getElementById('eventMonth'),
+                    daySel = document.getElementById('eventDay'),
+                    yearSel = document.getElementById('eventYear');
+                const now = new Date();
+                const curEth = gregToEth(now.getFullYear(), now.getMonth() + 1, now.getDate());
+                if (calType === 'ethiopian') {
+                    monthSel.innerHTML = ETH_MONTHS_EN.map((m, i) =>
+                        `<option value="${i+1}" ${i+1===curEth.em?'selected':''}>${m}</option>`).join('');
+                    daySel.innerHTML = Array.from({ length: 30 }, (_, i) =>
+                        `<option value="${i+1}" ${i+1===curEth.ed?'selected':''}>${i+1}</option>`).join('');
+                    yearSel.innerHTML = Array.from({ length: 10 }, (_, i) => { const y = curEth.ey - 2 + i; return (
+                            `<option value="${y}" ${y===curEth.ey?'selected':''}>${y}</option>`); }).join('');
+                } else {
+                    monthSel.innerHTML = GREG_MONTHS.map((m, i) =>
+                        `<option value="${i+1}" ${i+1===now.getMonth()+1?'selected':''}>${m}</option>`).join('');
+                    daySel.innerHTML = Array.from({ length: 31 }, (_, i) =>
+                        `<option value="${i+1}" ${i+1===now.getDate()?'selected':''}>${i+1}</option>`).join('');
+                    yearSel.innerHTML = Array.from({ length: 10 }, (_, i) => { const y = now.getFullYear() - 2 + i; return (
+                            `<option value="${y}" ${y===now.getFullYear()?'selected':''}>${y}</option>`); }).join(
+                        '');
+                }
+            }
+
+            function applyLanguageUI() {
+                document.getElementById('appTitle').textContent = t('appTitle');
+                document.getElementById('headerSubtitle').textContent = t('headerSubtitle');
+
+                const navLabels = document.querySelectorAll('.nav-label');
+                const tabs = ['tabToday', 'tabCalendar', 'tabConvert', 'tabHolidays', 'tabEvents', 'tabSettings'];
+                navLabels.forEach((el, i) => { if (tabs[i]) el.textContent = t(tabs[i]); });
+
+                const weekdays = t('weekdayLabels');
+                const weekdayContainer = document.getElementById('weekdayLabels');
+                if (weekdayContainer && Array.isArray(weekdays)) {
+                    weekdayContainer.innerHTML = weekdays.map((d, i) =>
+                        `<span style="${i===0?'color:var(--accent3);':''}">${d}</span>`).join('');
+                }
+
+                document.getElementById('btnEthToGreg').textContent = t('convEthToGreg');
+                document.getElementById('btnGregToEth').textContent = t('convGregToEth');
+                document.getElementById('convertBtnLabel').textContent = t('convertBtn');
+                document.getElementById('legHoliday').textContent = t('legendHoliday');
+                document.getElementById('legFasting').textContent = t('legendFasting');
+                document.getElementById('legSunday').textContent = t('legendSunday');
+                document.getElementById('legToday').textContent = t('legendToday');
+                document.getElementById('statYearLabel').textContent = t('statYear');
+                document.getElementById('statMonthLabel').textContent = t('statMonth');
+                document.getElementById('statPagumeLabel').textContent = t('statPagume');
+                document.getElementById('statGapLabel').textContent = t('statGap');
+                document.getElementById('bahireHasabTitle').textContent = t('bahireHasabTitle');
+                document.getElementById('eventsTitle').textContent = t('eventsTitle');
+                document.getElementById('addEventLabel').textContent = t('addEvent');
+                document.getElementById('smartHint').textContent = t('smartHint');
+                document.getElementById('settingsTitle').textContent = t('settingsTitle');
+                document.getElementById('darkModeLabel').textContent = t('darkMode');
+                document.getElementById('geezLabel').textContent = t('geezNumerals');
+                document.getElementById('gregSmallLabel').textContent = t('showGreg');
+                document.getElementById('langLabel').textContent = t('language');
+                document.getElementById('widgetLabel').textContent = t('widget');
+                document.getElementById('devBy').textContent = t('devBy');
+                document.getElementById('convertResult').textContent = t('convertPlaceholder');
+                document.getElementById('settingLanguage').value = currentLang;
+
+                renderCalendarGrid();
+                renderHolidayList();
+                updateDashboard();
+            }
+
+            function switchLanguage(lang) {
+                if (LANG[lang]) {
+                    currentLang = lang;
+                    applyLanguageUI();
+                    showToast('🌐 ' + { am: 'አማርኛ', en: 'English', tg: 'ትግርኛ', om: 'Afaan Oromoo' } [lang]);
+                }
+            }
+
+            function switchTab(idx) {
+                state.currentTab = idx;
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                const panels = ['dashboard', 'calendar', 'converter', 'holidays', 'events', 'settings'];
+                document.getElementById(`panel-${panels[idx]}`).classList.add('active');
+                document.querySelectorAll('.nav-item')[idx].classList.add('active');
+                if (idx === 0) updateDashboard();
+                if (idx === 1) renderCalendarGrid();
+                if (idx === 2) updateConverterUI();
+                if (idx === 3) renderHolidayList();
+                if (idx === 4) { updateEventFormSelects();
+                    renderEvents(); }
+            }
+
+            function applyTheme() {
+                document.body.classList.toggle('dark-body', state.darkMode);
+                document.getElementById('appContainer').classList.toggle('dark-mode', state.darkMode);
+                document.getElementById('toggleDarkMode').classList.toggle('on', state.darkMode);
+                document.getElementById('btnDarkMode').textContent = state.darkMode ? '☀️' : '🌓';
+            }
+
+            function showToast(msg) {
+                const t = document.getElementById('toast');
+                t.textContent = msg;
+                t.classList.add('show');
+                clearTimeout(t._timeout);
+                t._timeout = setTimeout(() => t.classList.remove('show'), 2000);
+            }
+
+            // ═══════════════════════════════════════
+            // EVENT LISTENERS
+            // ═══════════════════════════════════════
+            function setupEventListeners() {
+                // Tab navigation
+                document.querySelectorAll('.nav-item').forEach((el, i) => {
+                    el.addEventListener('click', () => switchTab(i));
+                });
+
+                // Month navigation
+                document.getElementById('btnPrevMonth').addEventListener('click', () => {
+                    if (state.calendarMonth === 1) { state.calendarMonth = 13;
+                        state.calendarYear--; } else state.calendarMonth--;
+                    renderCalendarGrid();
+                });
+                document.getElementById('btnNextMonth').addEventListener('click', () => {
+                    if (state.calendarMonth === 13) { state.calendarMonth = 1;
+                        state.calendarYear++; } else state.calendarMonth++;
+                    renderCalendarGrid();
+                });
+
+                // Dark mode
+                const toggleDark = () => { state.darkMode = !state.darkMode;
+                    applyTheme(); };
+                document.getElementById('btnDarkMode').addEventListener('click', toggleDark);
+                document.getElementById('toggleDarkMode').addEventListener('click', toggleDark);
+
+                // Language
+                document.getElementById('btnLanguage').addEventListener('click', () => {
+                    const langs = ['en', 'am', 'tg', 'om'];
+                    const idx = langs.indexOf(currentLang);
+                    switchLanguage(langs[(idx + 1) % langs.length]);
+                });
+                document.getElementById('settingLanguage').addEventListener('change', function() {
+                    switchLanguage(this.value);
+                });
+
+                // Converter
+                document.getElementById('btnEthToGreg').addEventListener('click', function() {
+                    state.converterMode = 'ethToGreg';
+                    this.classList.add('active');
+                    document.getElementById('btnGregToEth').classList.remove('active');
+                    updateConverterUI();
+                });
+                document.getElementById('btnGregToEth').addEventListener('click', function() {
+                    state.converterMode = 'gregToEth';
+                    this.classList.add('active');
+                    document.getElementById('btnEthToGreg').classList.remove('active');
+                    updateConverterUI();
+                });
+                document.getElementById('btnConvert').addEventListener('click', performConversion);
+
+                // Holiday filters
+                document.getElementById('holidayFilters').addEventListener('click', function(e) {
+                    if (e.target.classList.contains('filter-chip')) {
+                        this.querySelectorAll('.filter-chip').forEach(c => c.classList.remove(
+                            'active'));
+                        e.target.classList.add('active');
+                        state.activeHolidayFilter = e.target.dataset.filter;
+                        renderHolidayList();
+                    }
+                });
+
+                // Modal close
+                document.getElementById('closeHolidayModal').addEventListener('click', closeHolidayModal);
+                document.getElementById('holidayModalOverlay').addEventListener('click', function(e) {
+                    if (e.target === this) closeHolidayModal();
+                });
+
+                // Settings toggles
+                document.getElementById('toggleGeezNumerals').addEventListener('click', function() {
+                    state.useGeezNumerals = !state.useGeezNumerals;
+                    this.classList.toggle('on', state.useGeezNumerals);
+                    updateDashboard();
+                    renderCalendarGrid();
+                });
+                document.getElementById('toggleGregSmall').addEventListener('click', function() {
+                    state.showGregSmall = !state.showGregSmall;
+                    this.classList.toggle('on', state.showGregSmall);
+                    renderCalendarGrid();
+                });
+                document.getElementById('toggleWidget').addEventListener('click', function() {
+                    state.widgetEnabled = !state.widgetEnabled;
+                    this.classList.toggle('on', state.widgetEnabled);
+                });
+
+                // Add event
+                document.getElementById('btnAddEvent').addEventListener('click', () => {
+                    const title = document.getElementById('eventTitleInput').value.trim();
+                    if (!title) { showToast('Please enter an event title'); return; }
+                    const calType = document.getElementById('eventCalendarType').value;
+                    const m = parseInt(document.getElementById('eventMonth').value);
+                    const d = parseInt(document.getElementById('eventDay').value);
+                    const y = parseInt(document.getElementById('eventYear').value);
+                    const dateLabel = calType === 'ethiopian' ?
+                        `${ETH_MONTHS_EN[m-1]} ${d}, ${y}` :
+                        `${GREG_MONTHS[m-1]} ${d}, ${y}`;
+                    state.events.push({ title, dateLabel, recurrence: document.getElementById(
+                            'eventRecurrence').value });
+                    document.getElementById('eventTitleInput').value = '';
+                    renderEvents();
+                    showToast('✅ Event added!');
+                });
+                document.getElementById('eventCalendarType').addEventListener('change', updateEventFormSelects);
+
+                // Real-time clock
+                setInterval(updateDashboard, 30000);
+                setInterval(() => {
+                    const now = new Date();
+                    document.getElementById('statusTime').textContent = now.toLocaleTimeString(
+                        'en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+                }, 10000);
+            }
+
+            // ═══════════════════════════════════════
+            // INITIALIZATION
+            // ═══════════════════════════════════════
+            function init() {
+                applyTheme();
+                switchLanguage('en');
+                updateDashboard();
+                renderCalendarGrid();
+                updateConverterUI();
+                renderHolidayList();
+                updateEventFormSelects();
+                renderEvents();
+                setupEventListeners();
+
+                const now = new Date();
+                document.getElementById('statusTime').textContent = now.toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
